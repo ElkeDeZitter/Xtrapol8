@@ -114,7 +114,7 @@ class ExtrapolationPanel(Panel):
         g=self.group('Negative and Missing reflections'); self.negative_group=g.parentWidget()
         self.row(g,'Negative :',self.choice('negChoice',['truncate','reject','zero','fref','fcalc','keep','absolute']),'Missing :',self.choice('missChoice',['fill','no_fill']))
         g=self.group('Scaling'); self.scaling_group=g.parentWidget()
-        self.row(g,'B-factor Scaling :',self.choice('ScalingChoice',['no','isotropic','anisotropic']))
+        self.row(g,'B-factor Scaling :',self.choice('ScalingChoice',['no','isotropic','anisotropic'],selected=2))
         self.row(g,'Scaling high resolution :',self.text('ScalingHighRes',''),'Scaling low resolution :',self.text('ScalingLowRes',''))
         self.root.addStretch()
         self.expert=False
