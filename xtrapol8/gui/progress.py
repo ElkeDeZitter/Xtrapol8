@@ -318,10 +318,13 @@ class ProgressPanel(QWidget):
         if self.final_status != 'Completed' or script is None:
             QMessageBox.warning(self, 'Coot', 'FoFo Coot script is not available yet.')
             return
-        executable = next((path for name in ('coot', 'coot1', 'coot-1', 'coot0.9')
-                           if (path := shutil.which(name))), None)
+        executable = shutil.which('coot-1')
         if executable is None:
-            QMessageBox.warning(self, 'Coot', 'Coot executable not found on PATH.')
+            QMessageBox.warning(
+                self, 'Coot-1 not found',
+                'Could not find coot-1 on PATH. Launch the Qt GUI from a shell '
+                'where coot-1 is available.'
+            )
             return
         started, _pid = QProcess.startDetached(executable, ['--script', str(script)], str(self.output_directory))
         if not started:
