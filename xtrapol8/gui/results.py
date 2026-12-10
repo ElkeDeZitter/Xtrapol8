@@ -339,13 +339,15 @@ class ResultsViewer(QWidget):
         if script is None or not script.is_file():
             QMessageBox.warning(self, 'Coot', 'The Coot script is unavailable.')
             return
-        executable = shutil.which('coot')
+        executable = shutil.which('coot-1')
         if not executable:
-            QMessageBox.warning(self, 'Coot not found',
-                                'Could not find Coot on PATH. Launch the Qt GUI from a shell '
-                                'where the coot command is available.')
+            QMessageBox.warning(
+                self, 'Coot-1 not found',
+                'Could not find coot-1 on PATH. Launch the Qt GUI from a shell '
+                'where coot-1 is available.'
+            )
             return
-        started, _pid = QProcess.startDetached(executable, ['--script', str(script)],
+        started, _pid = QProcess.startDetached(executable, ['--no-state-script', '--script', str(script)],
                                                str(self.directory))
         if not started:
             QMessageBox.warning(self, 'Coot', f'Failed to launch {executable}')
