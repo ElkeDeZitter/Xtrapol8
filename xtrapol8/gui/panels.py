@@ -172,9 +172,14 @@ class RefinementPanel(Panel):
     def __init__(self,parent=None):
         super().__init__(parent)
         self.root.addWidget(self.check('RunRef','Run refinement',True))
+        self.refinement_note = QLabel('Refinement is not performed in FoFo-only mode.')
+        self.root.addWidget(self.refinement_note)
+        self.refinement_note.setVisible(False)
         g=self.group('Real-space refinement')
+        self.real_space_group = g.parentWidget()
         self.row(g,'Program :',self.choice('SoftChoiceReal',['phenix.real_space_refine','coot']), 'Cycles (Real Space) :',self.text('NCyclesReal_TextCtrl','3'))
         g=self.group('Reciprocal-space refinement')
+        self.reciprocal_space_group = g.parentWidget()
         self.row(g,'Program :',self.choice('SoftChoiceReci',['phenix.refine','refmac5']))
         self.phenix_groups=[]
         self.refmac_groups=[]
@@ -239,11 +244,32 @@ class RefinementPanel(Panel):
         self.row(g,'Combine :',self.choice('refmac_combine',['PERT','OMIT']),'Cycles :',self.text('refmac_DM_cycles','10'))
         self.row(g,*[self.check(n,l) for n,l in [('refmac_DM','Density modification'),('twinning','Twinning Refinement'),('REFMAC_map_sharpening','Map Sharpening')]])
         self.root.addStretch()
+        self.option_groups = (
+            [self.real_space_group, self.reciprocal_space_group]
+            + self.phenix_groups
+            + self.refmac_groups
+        )
+        self.fofo_only = False
+        self.RunRef.toggled.connect(self.update_refinement_enabled)
         self.SoftChoiceReal.currentTextChanged.connect(self.update_real_space_cycles)
         self.update_real_space_cycles()
         self.SoftChoiceReci.currentTextChanged.connect(self.update_reciprocal_sections)
         self.sim_ann.toggled.connect(self.update_reciprocal_sections)
         self.update_reciprocal_sections()
+
+    def set_fofo_only(self, fofo_only):
+        self.fofo_only = fofo_only
+
+        self.RunRef.setEnabled(not fofo_only)
+        self.refinement_note.setVisible(fofo_only)
+
+        self.update_refinement_enabled()
+
+    def update_refinement_enabled(self, *_):
+        enabled = self.RunRef.isChecked() and not self.fofo_only
+
+        for group in self.option_groups:
+            group.setEnabled(enabled)
 
     def update_real_space_cycles(self, *_):
         self.NCyclesReal_TextCtrl.setEnabled(self.SoftChoiceReal.currentText() == 'phenix.real_space_refine')

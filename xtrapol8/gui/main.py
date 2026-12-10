@@ -264,6 +264,8 @@ class MainWindow(QMainWindow):
         configure.addTab(self.tabIO, 'Input / Output')
         self.tabExtrapolation = ExtrapolationPanel()
         self.tabRefinement = RefinementPanel()
+        self.tabExtrapolation.mode_radios[0].toggled.connect(self.tabRefinement.set_fofo_only)
+        self.tabRefinement.set_fofo_only(self.tabExtrapolation.mode_radios[0].isChecked())
         configure.addTab(self.tabExtrapolation, 'FoFo / Extrapolation')
         configure.addTab(self.tabRefinement, 'Refinement')
         self.notebook.addTab(configure, 'Configure')
