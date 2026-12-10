@@ -347,7 +347,7 @@ class ResultsViewer(QWidget):
                 'where coot-1 is available.'
             )
             return
-        started, _pid = QProcess.startDetached(executable, ['--script', str(script)],
+        started, _pid = QProcess.startDetached(executable, ['--no-state-script', '--script', str(script)],
                                                str(self.directory))
         if not started:
             QMessageBox.warning(self, 'Coot', f'Failed to launch {executable}')

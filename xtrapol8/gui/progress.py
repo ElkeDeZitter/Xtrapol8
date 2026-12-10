@@ -326,7 +326,7 @@ class ProgressPanel(QWidget):
                 'where coot-1 is available.'
             )
             return
-        started, _pid = QProcess.startDetached(executable, ['--script', str(script)], str(self.output_directory))
+        started, _pid = QProcess.startDetached(executable, ['--no-state-script', '--script', str(script)], str(self.output_directory))
         if not started:
             QMessageBox.warning(self, 'Coot', 'Could not launch Coot.')
 
