@@ -227,10 +227,13 @@ class ResultsViewer(QWidget):
         refresh = QPushButton('Refresh')
         refresh.clicked.connect(self.refresh)
         top.addWidget(refresh)
+        self.open_fofo_button = QPushButton('Open FoFo map in Coot')
+        self.open_fofo_button.clicked.connect(self.open_fofo_coot)
+        self.open_fofo_button.setVisible(False)
+        top.addWidget(self.open_fofo_button)
         layout.addLayout(top)
         self.main = ImageGallery()
         layout.addWidget(self.main, 1)
-
         occ = QWidget()
         occ_layout = QVBoxLayout(occ)
         actions = QHBoxLayout()
@@ -282,6 +285,22 @@ class ResultsViewer(QWidget):
         if self.current_page is not None:
             self.current_page.open_coot()
 
+    def open_fofo_coot(self):
+        self._launch_coot(self._fofo_coot_script())
+
+    def _fofo_coot_script(self):
+        if self.directory is None:
+            return None
+        for name in (
+            'coot_all_qFo-Fo.py',
+            'coot_all_kFo-Fo.py',
+            'coot_all_Fo-Fo.py',
+        ):
+            path = self.directory / name
+            if path.is_file():
+                return path.resolve()
+        return None
+
     def choose_directory(self):
         path = QFileDialog.getExistingDirectory(self, 'Select Xtrapol8 results directory',
                                                 str(self.directory or Path.home()))
@@ -319,6 +338,7 @@ class ResultsViewer(QWidget):
             self._best, self._scripts = _read_best_occupancies(
                 self.directory / 'occupancy_recap.pickle'
             )
+        self.open_fofo_button.setVisible(self._fofo_coot_script() is not None)
         self.main.set_files(root_images)
         self._groups = groups
         active = self.current_page.kind if self.current_page is not None else None
