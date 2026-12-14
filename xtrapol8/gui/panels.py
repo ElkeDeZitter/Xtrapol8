@@ -126,7 +126,12 @@ class ExtrapolationPanel(Panel):
         self.set_mode(2)
 
     def update_k_scale(self, *_):
-        self.kscale.setEnabled(self.FoChoice.isEnabled() and self.FoChoice.currentText()=='kfofo')
+        mode = self.mode_buttons.checkedId()
+
+        if mode == 2:  # Calm and Curious
+            self.kscale.setEnabled(True)
+        else:
+            self.kscale.setEnabled(self.FoChoice.isEnabled() and self.FoChoice.currentText() == 'kfofo')
 
     def toggle_expert(self):
         self.expert=not self.expert
